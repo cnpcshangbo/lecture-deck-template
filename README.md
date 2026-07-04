@@ -1,108 +1,152 @@
-# 互动网页课件模板 · Interactive Lecture Deck Template
+**English** | [简体中文](README.zh-CN.md)
 
-把 PPT 换成**会自己讲课的网页课件**：一条命令生成整站，内置——
+# Interactive Lecture Deck Template
 
-- 🔊 **每页语音讲解 + 逐句字幕**（AI 写讲稿，微软神经语音朗读，全自动）
-- ✅ **随堂选择题**：学生点击立刻显示对错和解析
-- 🐍 **浏览器内 Python 实验**：学生不装任何软件，点 Run 就能跑真代码，还带 AI 助教
-- 💬 **每页评论**：学生在任何一页留言提问，老师课后统一查看
-- 📱 手机、平板、电脑都能看；发一个链接就是发了整套课件
+Replace static PPT slides with **web-based lecture decks that can teach themselves** — one command generates the whole site, with:
 
-在线效果示例：<https://courses.hopeembark.org/ai-toolbox/class-02/>（需 Google 登录）
+- 🔊 **Per-slide voice narration + synced captions** (AI writes the lecture script, a neural voice reads it — fully automated)
+- ✅ **In-slide quizzes** — students tap an answer and instantly see right/wrong plus an explanation
+- 🐍 **Python labs in the browser** (Pyodide/WebAssembly) — students run real code with zero installs, with an AI teaching assistant beside the editor
+- 💬 **Per-slide comments** — students ask questions on any slide; you review them after class
+- 📱 Works on phones, tablets, laptops. Sharing one link ships the entire lesson.
 
-> 整套课件是**代码生成**的：内容写在 `build.js` 里，跑一下就出整站。
-> 改一处样式，所有课全部统一更新 —— 这正是它比 PPT 省力的地方。
+Live example (a real high-school AI class built from this stack): <https://courses.hopeembark.org/ai-toolbox/class-02/>
+
+> The whole site is **generated from code**: your content lives in `build.js`, and `node build.js` rebuilds everything. Change a color once — every lesson updates. That's why this beats maintaining 15 PPT files.
 
 ---
 
-## 一、快速开始（5 分钟）
+## Quick start (5 minutes)
 
-需要 [Node.js](https://nodejs.org/)（≥ 18，免费）。
+Requires [Node.js](https://nodejs.org/) ≥ 18. No npm install — there are zero dependencies.
 
 ```bash
-git clone https://github.com/<你的用户名>/lecture-deck-template.git
+git clone https://github.com/<you>/lecture-deck-template.git
 cd lecture-deck-template
-node build.js       # 生成整站（首页 + 示例课）
-node server.js      # 启动本地服务器
-# 打开 http://localhost:3100 → 点进 Lesson 01
+node build.js       # generate the site (home page + demo lesson)
+node server.js      # serve it locally
+# open http://localhost:3100 → click into Lesson 01
 ```
 
-示例课 **Lesson 01 一页演示一种组件**（标题页、概念卡片、测验、故事+语音、
-流程图、时间线、视频页、演示提示词、Python 实验……），
-每页上方的注释就写在 `build.js` 的 `buildLesson01()` 里 —— 照着复制改文字即可。
+**Lesson 01 demonstrates one component per slide** (title page, concept cards, quiz, story + speak button, flow steps, timeline, video/link page, prompt cards, in-browser Python lab, …). The matching source in `buildLesson01()` inside `build.js` is heavily commented — copy a slide, change the text, done.
 
-## 二、写你自己的课（三步）
+## Writing your own lessons (3 steps)
 
-全部工作都在 **`build.js`** 一个文件里：
+Everything happens in **`build.js`**:
 
-1. **改 `CATALOG`**（文件开头）：站点名、课程名、每一课的标题。
-2. **复制 `buildLesson01()`** 改名为 `buildLesson02()`，把示例内容换成你的。
-   每页一个 `S.push(...)`，可用的组件：
-   | 组件 | 写法 | 用途 |
+1. **Edit `CATALOG`** (top of the file): site name, course names, lesson titles.
+2. **Copy `buildLesson01()`** → rename to `buildLesson02()` → replace the demo content with yours. One `S.push(...)` per slide, using these helpers:
+
+   | Helper | Signature | Use for |
    |---|---|---|
-   | 普通页 | `sec(sid, html, "center"?, 背景?)` | 概念、案例、作业、任意排版 |
-   | 测验页 | `quizSlide(sid, 角标, 题目, 选项[], 答案下标, 解析, 备注)` | 随堂检查 |
-   | 视频/外链页 | `videoSlide(sid, {...}, 备注)` | 课堂视频、工具网站 |
-   | 演示页 | `demoSlide(sid, {prompts:[...]}, 备注)` | 演示 ChatGPT 等工具的提示词 |
-   | Python 实验 | `labSlide(sid, 角标, 标题, 导语, 代码, 包名[], 备注)` | 浏览器内跑真代码 |
+   | Generic slide | `sec(sid, html, "center"?, background?)` | concepts, cases, homework, anything |
+   | Quiz | `quizSlide(sid, kicker, question, options[], correctIdx, explanation, notes)` | in-class checks |
+   | Video / link | `videoSlide(sid, {era,title,feature,desc,link,qr,posterText,posterGrad}, notes)` | clips, tool sites |
+   | Live demo | `demoSlide(sid, {kicker,title,intro,prompts[],link,linkLabel,qr}, notes)` | ChatGPT-style prompt walkthroughs |
+   | Python lab | `labSlide(sid, kicker, title, intro, code, packages[], notes)` | run real code in the browser |
 
-   ⚠ 每页的 `sid`（第一个参数）是评论和语音的"身份证"，**定稿后不要改名**。
-3. **注册 + 构建**：在文件底部 `DECK_BUILDERS` 加一行，把 `CATALOG` 里
-   对应课的 `status` 改成 `"ready"`，然后 `node build.js`。完成。
+   ⚠️ Each slide's `sid` (first argument) is the identity for its comments and narration — **don't rename it after publishing**.
+3. **Register & build**: add one line to `DECK_BUILDERS` (bottom of the file), flip the lesson's `status` to `"ready"` in `CATALOG`, then `node build.js`.
 
-## 三、可选功能（都不是必需的）
+## Optional features (each independent)
 
-### 🔊 单页朗读按钮（Speak）
+### 🔊 Speak buttons (single audio clip on a slide)
 ```bash
 pip install edge-tts
-edge-tts --voice zh-CN-YunxiNeural --text "要朗读的文字" \
+edge-tts --voice en-US-AriaNeural --text "text to read" \
          --write-media demo-course/lesson-01/audio/quote.mp3
 ```
-幻灯片里 `<button class="speak" data-audio="audio/quote.mp3">` 即可播放。
-常用声音：`zh-CN-YunxiNeural`（男）、`zh-CN-XiaoxiaoNeural`（女）、`en-US-AriaNeural`（英文）。
+Then in the slide: `<button class="speak" data-audio="audio/quote.mp3">`. Popular voices: `en-US-AriaNeural`, `zh-CN-YunxiNeural`, `zh-CN-XiaoxiaoNeural`.
 
-### 🎧 整套课自动讲解（Listen 按钮 + 字幕）
-每页由 Claude 根据幻灯片内容+备注写一段"教授讲解词"，再自动配音、生成逐句字幕：
+### 🎧 Full auto-narration (Listen button + CC captions on every slide)
+Claude writes a short spoken-lecture script per slide (from the slide text + your presenter notes), edge-tts renders audio with sentence-level caption timing:
 ```bash
-cp .env.example .env       # 填入 ANTHROPIC_API_KEY（console.anthropic.com 申请）
+cp .env.example .env        # add your ANTHROPIC_API_KEY (console.anthropic.com)
 pip install edge-tts
 node narrate.js --deck demo-course/lesson-01
 ```
-跑完后课件右下角自动出现 **▶ Listen** 与 **CC** 字幕按钮。内容没改的页会走缓存，重跑很快。
-中文课建议 `NARRATE_VOICE=zh-CN-YunxiNeural node narrate.js ...`（并把 narrate.js 里的讲稿提示词改成中文要求）。
+Unchanged slides are cached, so re-runs are fast. For non-English decks set `NARRATE_VOICE` and adjust the script prompt in `narrate.js`.
 
-### 💬 评论 & 🤖 实验页 AI 助教
-需要一个小后端（本仓库自带，零依赖）：
+### 💬 Comments & 🤖 lab AI assistant
+These need the (zero-dependency) backend in this repo:
 ```bash
-node server.js             # .env 里有 ANTHROPIC_API_KEY 时 AI 助教自动启用
+node server.js              # assistant activates automatically if ANTHROPIC_API_KEY is set
 ```
-评论存在 `data/comments.json`。**纯静态托管（如 GitHub Pages）时**这两项自动隐藏/降级，其余功能全部照常。
+Comments persist to `data/comments.json`. On purely static hosting both features degrade gracefully and everything else works.
 
-### 📱 二维码
+### 📱 QR codes on video/demo slides
 ```bash
 npm install qrcode
-npx qrcode -o demo-course/lesson-01/assets/qr-tool.png "https://你的链接"
+npx qrcode -o demo-course/lesson-01/assets/qr-tool.png "https://your-link"
 ```
-然后把文件名传给 `videoSlide`/`demoSlide` 的 `qr` 参数（不带 `.png`）。
+Pass the filename (without `.png`) as the `qr` parameter; pass `null` for no QR.
 
-## 四、发布上线
+## Deployment options
 
-- **GitHub Pages（最简单，免费）**：仓库 Settings → Pages → Branch 选 `main` / 根目录。
-  几分钟后课件就在 `https://<用户名>.github.io/<仓库名>/` 上线（评论/助教除外）。
-- **自己的服务器**：`node server.js`（可配 nginx/内网穿透），评论和 AI 助教全都有。
-- 构建产物就是普通静态文件，任何托管平台（Vercel、Netlify、宝塔…）都能放。
+| Where | Cost | Comments + AI assistant | Setup |
+|---|---|---|---|
+| **Localhost / classroom LAN** | free | ✅ full | `node server.js` |
+| **GitHub Pages** (auto-deploy) | free | ❌ static only | fork → Settings → Pages → Source: **GitHub Actions** — the included workflow does the rest on every push |
+| **Netlify** | free tier | ❌ static only | "Import from Git" — [`netlify.toml`](netlify.toml) is preconfigured |
+| **Vercel** | free tier | ❌ static only | "Import Project" — [`vercel.json`](vercel.json) is preconfigured |
+| **Cloudflare Pages** | free tier | ❌ static only | build command `node build.js`, output dir `/` |
+| **Render** | free tier | ✅ full (sleeps when idle; comments reset on redeploy) | "New → Blueprint" — [`render.yaml`](render.yaml) is preconfigured; add `ANTHROPIC_API_KEY` for the assistant |
+| **VPS** (any $4–6/mo box) | cheap | ✅ full, persistent | see below |
 
-## 五、常见问题
+### GitHub Pages (recommended first deploy)
 
-- **Python 实验第一次点 Run 很慢？** 正常——首次要下载 Pyodide（约几十 MB），之后有缓存。用到 numpy 等包会再多等几秒。
-- **reveal.js / Pyodide 从哪加载？** jsDelivr CDN（国内一般可访问）。想完全离线，把 `build.js` 底部的 `REVEAL`/`PYODIDE` 常量改成本地路径并自行下载文件。
-- **想换配色/字体？** `build.js` 开头的 `C = {...}` 调色板和 `deckCss` 全局生效，一处改全站变。
-- **学生手机能用吗？** 能。测验、翻页、评论、听讲解都可以；写代码建议电脑。
+This repo ships [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). After forking:
+
+1. Repo **Settings → Pages → Source: GitHub Actions** (one click, one time).
+2. Push to `main` (or run the workflow manually from the Actions tab).
+3. Your decks are live at `https://<you>.github.io/<repo>/` — rebuilt automatically on every push.
+
+### VPS (full functionality, persistent comments)
+
+```bash
+# on the server
+git clone https://github.com/<you>/lecture-deck-template.git /opt/lecture-deck
+cd /opt/lecture-deck && node build.js
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env       # optional, enables the AI assistant
+
+# run as a service
+sudo tee /etc/systemd/system/lecture-deck.service >/dev/null <<'UNIT'
+[Unit]
+Description=Lecture deck site
+After=network.target
+[Service]
+WorkingDirectory=/opt/lecture-deck
+ExecStart=/usr/bin/node server.js
+Restart=always
+Environment=PORT=3100
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl enable --now lecture-deck
+```
+
+For HTTPS put [Caddy](https://caddyserver.com/) in front (automatic certificates):
+
+```
+# /etc/caddy/Caddyfile
+decks.your-domain.com {
+    reverse_proxy localhost:3100
+}
+```
+
+(nginx + certbot works identically — proxy_pass to `localhost:3100`.)
+
+## FAQ
+
+- **First "Run" in a Python lab is slow?** Normal — the browser downloads Pyodide (~tens of MB) once, then it's cached. Packages like numpy add a few seconds on first load.
+- **Where do reveal.js / Pyodide load from?** The jsDelivr CDN. For fully offline classrooms, download them and point the `REVEAL` / `PYODIDE` constants (bottom of `build.js`) at local copies.
+- **Change the theme?** The `C = {...}` palette and `deckCss` at the top of `build.js` restyle every deck at once.
+- **Do phones work?** Yes — navigation, quizzes, comments, and narration all work on mobile; code editing is nicer on a laptop.
 
 ## License
 
-MIT — 随意使用、修改、分发；欢迎 Star / PR。
+MIT — use, modify, and redistribute freely. Stars and PRs welcome.
 
 ---
 
-*Made with ❤️ by [Bo Shang](https://courses.hopeembark.org) · Merit Point Academy。这套模板从我给高中生上的《AI Toolbox》课程里提炼而来。*
+*Made with ❤️ by [Bo Shang](https://courses.hopeembark.org) (Merit Point Academy). Extracted from a real 15-class high-school AI research curriculum.*
