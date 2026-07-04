@@ -1,0 +1,42 @@
+{
+  "site": "我的课程 · My Courses",
+  "logo": "课",
+  "tagline": "互动网页课件 — 随堂测验 · 在线代码实验 · 语音讲解",
+  "courses": [
+    {
+      "id": "demo-course",
+      "title": "示例课程 Demo Course",
+      "subtitle": "Lesson 01 逐页演示每种幻灯片组件的写法 — 复制改文字即可套用。",
+      "tags": [
+        "demo",
+        "模板"
+      ],
+      "accent": "#0F9DB0",
+      "decks": [
+        {
+          "id": "lesson-01",
+          "n": 1,
+          "title": "组件演示课 — 每种幻灯片怎么写",
+          "summary": "标题页、概念卡片、随堂测验、故事+语音、流程图、时间线、视频链接、演示提示词、在线 Python 实验……一页一个组件。",
+          "tags": [
+            "模板",
+            "组件",
+            "Python",
+            "quiz"
+          ],
+          "duration": "演示",
+          "status": "ready"
+        },
+        {
+          "id": "lesson-02",
+          "n": 2,
+          "title": "你的第二课（把这行改成真课名）",
+          "tags": [
+            "待写"
+          ],
+          "status": "planned"
+        }
+      ]
+    }
+  ]
+}

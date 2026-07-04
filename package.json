@@ -1,0 +1,12 @@
+{
+  "name": "lecture-deck-template",
+  "version": "1.0.0",
+  "description": "互动网页课件模板：随堂测验 + 浏览器内 Python 实验 + AI 助教 + 每页评论 + 自动语音讲解 (reveal.js + Pyodide + Claude + edge-tts)",
+  "scripts": {
+    "build": "node build.js",
+    "serve": "node server.js",
+    "narrate": "node narrate.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
